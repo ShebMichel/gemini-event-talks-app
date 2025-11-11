@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Today</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background-color: #007bff;
+            color: #fff;
+            text-align: center;
+            padding: 40px 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        header p {
+            margin: 5px 0 0;
+            font-size: 1.2em;
+        }
+        .search-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        #search-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            box-sizing: border-box;
+        }
+        .schedule {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .schedule-item {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            display: flex;
+            border-left: 5px solid #007bff;
+        }
+        .schedule-item.break {
+            border-left-color: #6c757d;
+        }
+        .schedule-item.lunch {
+            border-left-color: #28a745;
+        }
+        .time {
+            font-weight: bold;
+            width: 120px;
+            flex-shrink: 0;
+            font-size: 1.1em;
+            color: #007bff;
+        }
+        .schedule-item.break .time, .schedule-item.lunch .time {
+            color: #333;
+        }
+        .details {
+            flex-grow: 1;
+        }
+        .details h3 {
+            margin: 0 0 10px;
+            font-size: 1.5em;
+        }
+        .speakers {
+            font-style: italic;
+            color: #555;
+            margin-bottom: 10px;
+        }
+        .description {
+            margin-bottom: 15px;
+            color: #666;
+        }
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .category {
+            background-color: #e9ecef;
+            color: #495057;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+        }
+        @media (max-width: 600px) {
+            .schedule-item {
+                flex-direction: column;
+            }
+            .time {
+                width: 100%;
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Tech Talks Today</h1>
+            <p>A One-Day Conference on the Future of Technology</p>
+        </header>
+
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search by category (e.g., AI, Web, Cloud)...">
+        </div>
+
+        <ul id="schedule-list" class="schedule"></ul>
+    </div>
+
+    <script>
+        const talks = [
+            {
+                title: "The Future of Artificial Intelligence",
+                speakers: ["Dr. Evelyn Reed"],
+                categories: ["AI", "Machine Learning"],
+                description: "A deep dive into the latest advancements in AI and what to expect in the coming years."
+            },
+            {
+                title: "Modern Web Development with WebAssembly",
+                speakers: ["John Doe", "Jane Smith"],
+                categories: ["Web", "Performance"],
+                description: "Explore how WebAssembly is changing the landscape of web development, enabling near-native performance in the browser."
+            },
+            {
+                title: "Cloud-Native Architectures",
+                speakers: ["Sam Wilson"],
+                categories: ["Cloud", "DevOps", "Architecture"],
+                description: "Learn the principles of building and deploying scalable, resilient applications using cloud-native technologies."
+            },
+            {
+                title: "The Quantum Computing Revolution",
+                speakers: ["Dr. Ben Carter"],
+                categories: ["Quantum", "AI"],
+                description: "An introduction to the mind-bending world of quantum computing and its potential to solve currently intractable problems."
+            },
+            {
+                title: "Securing Your Applications in a Hostile World",
+                speakers: ["Aria Montgomery"],
+                categories: ["Security", "DevOps"],
+                description: "Practical advice and best practices for integrating security into every stage of the software development lifecycle."
+            },
+            {
+                title: "Data Storytelling: How to Make Your Data Speak",
+                speakers: ["Leo Fitz", "Jemma Simmons"],
+                categories: ["Data", "Analytics"],
+                description: "Discover techniques to turn raw data into compelling narratives that drive action and influence decisions."
+            }
+        ];
+
+        const scheduleList = document.getElementById('schedule-list');
+        const searchInput = document.getElementById('search-input');
+
+        function formatTime(date) {
+            return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+        }
+
+        function renderSchedule(categoryFilter = '') {
+            scheduleList.innerHTML = '';
+            let currentTime = new Date();
+            currentTime.setHours(10, 0, 0, 0); // Event starts at 10:00 AM
+
+            const filteredTalks = talks.filter(talk => 
+                categoryFilter === '' || talk.categories.some(cat => cat.toLowerCase().includes(categoryFilter.toLowerCase()))
+            );
+
+            let talkIndex = 0;
+            const totalTalks = 6;
+            let lunchTaken = false;
+
+            while (talkIndex < totalTalks) {
+                const talk = talks[talkIndex];
+                const shouldDisplay = filteredTalks.includes(talk);
+
+                if (shouldDisplay) {
+                    const startTime = new Date(currentTime);
+                    const endTime = new Date(startTime.getTime() + 60 * 60 * 1000);
+
+                    const li = document.createElement('li');
+                    li.className = 'schedule-item';
+                    li.innerHTML = `
+                        <div class="time">${formatTime(startTime)} - ${formatTime(endTime)}</div>
+                        <div class="details">
+                            <h3>${talk.title}</h3>
+                            <div class="speakers">By: ${talk.speakers.join(', ')}</div>
+                            <div class="description">${talk.description}</div>
+                            <div class="categories">
+                                ${talk.categories.map(cat => `<span class="category">${cat}</span>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                    scheduleList.appendChild(li);
+                }
+                
+                currentTime.setMinutes(currentTime.getMinutes() + 60); // Add talk duration
+
+                // Add lunch break after the 3rd talk
+                if (talkIndex === 2 && !lunchTaken) {
+                    const lunchStartTime = new Date(currentTime);
+                    const lunchEndTime = new Date(lunchStartTime.getTime() + 60 * 60 * 1000);
+                    if (categoryFilter === '') { // Only show breaks when not filtering
+                        const li = document.createElement('li');
+                        li.className = 'schedule-item lunch';
+                        li.innerHTML = `
+                            <div class="time">${formatTime(lunchStartTime)} - ${formatTime(lunchEndTime)}</div>
+                            <div class="details"><h3>Lunch Break</h3></div>
+                        `;
+                        scheduleList.appendChild(li);
+                    }
+                    currentTime = lunchEndTime;
+                    lunchTaken = true;
+                } 
+                // Add breaks between other talks
+                else if (talkIndex < totalTalks - 1) {
+                    const breakStartTime = new Date(currentTime);
+                    const breakEndTime = new Date(breakStartTime.getTime() + 10 * 60 * 1000);
+                     if (categoryFilter === '') { // Only show breaks when not filtering
+                        const li = document.createElement('li');
+                        li.className = 'schedule-item break';
+                        li.innerHTML = `
+                            <div class="time">${formatTime(breakStartTime)} - ${formatTime(breakEndTime)}</div>
+                            <div class="details"><h3>Break</h3></div>
+                        `;
+                        scheduleList.appendChild(li);
+                    }
+                    currentTime = breakEndTime;
+                }
+                
+                talkIndex++;
+            }
+             if (scheduleList.children.length === 0 && categoryFilter !== '') {
+                const li = document.createElement('li');
+                li.className = 'schedule-item';
+                li.innerHTML = `<div class="details"><p>No talks found for the category "${categoryFilter}".</p></div>`;
+                scheduleList.appendChild(li);
+            }
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            renderSchedule(e.target.value);
+        });
+
+        // Initial render
+        renderSchedule();
+    </script>
+</body>
+</html>
